@@ -1,0 +1,212 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabla periodica</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+    <header>
+        <h1>Tabla periódica interactiva</h1>
+    </header>
+
+    <main>
+
+        <section class="filtros">
+            <div class="categorias">
+                <p class="categoria filtro" data-idCategoria="1">Metales</p>
+                <p class="categoria filtro" data-idCategoria="2">No metales</p>
+                <p class="categoria filtro" data-idCategoria="3">Metaloides</p>
+            </div>
+
+            <div class="subcategorias">
+
+            </div>
+        </section>
+
+        <div class="tabla">
+        </div>
+
+        <div class="tabla-baja">
+
+        </div>
+    </main>
+
+    <script>
+        let datos;
+        let detallesCargados = JSON.parse(localStorage.getItem("detallesCargados")) || [];
+        let detallesActual;
+        let elementos;
+        let idCategoria = null;
+        let idSubcategoria = null;
+
+        const subcategorias = document.querySelector(".subcategorias");
+        const categorias = document.querySelector(".categorias");
+
+        const tabla = document.querySelector(".tabla");
+        const tablaBaja = document.querySelector(".tabla-baja");
+
+        async function iniciar() {
+
+            sessionStorage.removeItem("detallesActual");
+
+            if (localStorage.getItem("datos")) {
+                datos = JSON.parse(localStorage.getItem("datos"));
+            } else {
+                await cargarDatos();
+            }
+            console.log(datos);
+            mostrarElementos();
+        }
+
+        function mostrarElementos() {
+
+            tabla.replaceChildren();
+            tablaBaja.replaceChildren();
+
+            if (idCategoria == null && idSubcategoria == null) {
+                elementos = datos.elementos;
+            }
+            else if (idCategoria != null && idSubcategoria == null) {
+                elementos = datos.elementos.filter(x => x.idCategoria == idCategoria);
+            }
+            else if (idCategoria != null && idSubcategoria != null) {
+                elementos = datos.elementos.filter(x => x.idSubcategoria == idSubcategoria);
+            }
+             
+            
+            for (let elemento of elementos) {
+
+                let div = document.createElement("div");
+                div.className = "elemento";
+                div.dataset.id = elemento.numeroAtomico;
+                div.dataset.categoria = elemento.idCategoria;
+                div.dataset.subcategoria = elemento.idSubcategoria;
+
+                div.style.backgroundColor = elemento.colorHex;
+                div.innerHTML = `
+                <span class="numero">${elemento.numeroAtomico}</span>
+                <span class="simbolo">${elemento.simbolo}</span>
+                <span class="nombre">${elemento.nombre}</span>
+                <span class="peso">${elemento.pesoAtomico}</span>`;
+
+                if (elemento.grupo != null) {
+                    div.style.gridColumn = elemento.grupo;
+                    div.style.gridRow = elemento.periodo;
+
+                    tabla.appendChild(div);
+                } else {
+                    div.style.gridRow = elemento.periodo == 6 ? 1 : 2;
+                    tablaBaja.appendChild(div);
+                }
+            }
+        }
+
+        async function cargarDatos() {
+            const response = await fetch("api/tabla");
+            if (response.ok) {
+                datos = await response.json();
+                localStorage.setItem("datos", JSON.stringify(datos));
+                console.log(datos);
+            }
+        }
+
+
+        iniciar();
+
+        document.addEventListener("click", async function (e) {
+            const div = e.target.closest(".elemento");
+            if (!div)
+                return;
+
+            const id = div.dataset.id;
+
+            detallesActual = detallesCargados.find(x => x.numeroAtomico == id);
+
+            if (detallesActual) {
+                sessionStorage.setItem("detallesActual", JSON.stringify(detallesActual));
+                location.href = "detalles.html";
+                return;
+            }
+
+            const response = await fetch("api/tabla/" + id);
+            if (response.ok) {
+
+                detallesActual = await response.json();
+                detallesCargados.push(detallesActual);
+                localStorage.setItem("detallesCargados", JSON.stringify(detallesCargados));
+
+                sessionStorage.setItem("detallesActual", JSON.stringify(detallesActual));
+                location.href = "detalles.html";
+            }
+
+        });
+
+        categorias.addEventListener("click", function (e) {
+            const p = e.target.closest(".categoria");
+            if (!p)
+                return;
+
+            Array.from(categorias.children).forEach(x => x.classList.remove("selected"));
+
+            if (idCategoria == p.dataset.idcategoria) {
+                idCategoria = null;
+                idSubcategoria = null;
+                subcategorias.replaceChildren();
+                mostrarElementos();
+                return;
+            }
+
+            idCategoria = null;
+            idSubcategoria = null;
+
+            idCategoria = p.dataset.idcategoria;
+            p.classList.add("selected");
+
+            subcategorias.replaceChildren();
+
+            if (idCategoria != 3) {
+                let sub = datos.subCategorias.filter(x => x.idCategoria == idCategoria);
+                for (let s of sub) {
+                    let p = document.createElement("p");
+                    p.classList.add("categoria");
+                    p.classList.add("filtro");
+                    p.textContent = s.nombre;
+                    p.dataset.idSubcategoria = s.idSubcategoria;
+                    subcategorias.appendChild(p);
+                }
+            }
+            mostrarElementos();
+
+        })
+
+        subcategorias.addEventListener("click", function (e) {
+            const p = e.target.closest(".categoria");
+            if (!p)
+                return;
+
+            if (idSubcategoria == p.dataset.idSubcategoria) {
+                
+                idSubcategoria = null;
+                p.classList.remove("selected");
+                mostrarElementos();
+                return;
+            }
+
+            idSubcategoria = null;
+            Array.from(subcategorias.children).forEach(x => x.classList.remove("selected"));
+            idSubcategoria = p.dataset.idSubcategoria;
+            p.classList.add("selected");
+
+            mostrarElementos();
+
+        })
+
+    </script>
+
+</body>
+
+</html>

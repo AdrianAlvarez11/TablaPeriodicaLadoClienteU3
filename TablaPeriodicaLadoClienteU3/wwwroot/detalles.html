@@ -1,0 +1,195 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalles del Elemento</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+    <main>
+
+
+        <div class="contenedor-detalles">
+            <div class="intro" style="border-color: #333333;">
+                <div class="tarjeta-elemento" style="background-color: #a6a6a6;">
+                    <span class="numero-atomico"></span>
+                    <h1 class="simbolo-grande"></h1>
+                    <div class="nombre-elemento"></div>
+                    <div class="peso-atomico"></div>
+                </div>
+                <div class="info-intro">
+                    <h2 class="titulo-principal"></h2>
+                    <p class="categoria"></p>
+                    <p class="descripcion">
+
+                    </p>
+                </div>
+            </div>
+
+
+            <div class="grid-info">
+
+                <div class="tarjeta-info">
+                    <h3>Propiedades Físicas</h3>
+                    <div class="row-propiedad">
+                        <span class="label">Estado de Fase:</span> <span id="estado-fase" class="valor"></span>
+                    </div>
+                    <div class="row-propiedad">
+                        <span class="label">Punto de Fusión:</span> <span>
+                            <span id="punto-fusion" class="valor"></span> <span class="unidad">K</span>
+                        </span>
+                    </div>
+                    <div class="row-propiedad">
+                        <span class="label">Punto de Ebullición:</span> <span>
+                            <span id="punto-ebullicion" class="valor"></span> <span class="unidad">K</span>
+                        </span>
+                    </div>
+                    <div class="row-propiedad">
+                        <span class="label">Densidad:</span> <span>
+                            <span id="densidad" class="valor"></span>
+                            <span class="unidad">g/cm³</span>
+                        </span>
+                    </div>
+                </div>
+
+
+                <div class="tarjeta-info">
+                    <h3>Propiedades Atómicas</h3>
+                    <div class="row-propiedad">
+                        <span class="label">Config. Electrónica:</span> <span id="config-electronica" class="valor"></span>
+                    </div>
+                    <div class="row-propiedad">
+                        <span class="label">Estados de Oxidación:</span> <span id="estados-oxidacion" class="valor"></span>
+                    </div>
+                    <div class="row-propiedad">
+                        <span class="label">Electronegatividad:</span> <span id="electronegatividad" class="valor"></span>
+                    </div>
+                    <div class="row-propiedad">
+                        <span class="label">Radio Atómico:</span> <span>
+                            <span id="radio-atomico" class="valor"></span>
+                            <span class="unidad">pm</span>
+                        </span>
+                    </div>
+                    <div class="row-propiedad">
+                        <span class="label">Energía de Ionización:</span> <span>
+                            <span id="energia-ionizacion" class="valor"></span> <span class="unidad">kJ/mol</span>
+                        </span>
+                    </div>
+                    <div class="row-propiedad">
+                        <span class="label">Afinidad Electrónica:</span> <span>
+                            <span id="afinidad-electronica" class="valor"></span> <span class="unidad">kJ/mol</span>
+                        </span>
+                    </div>
+                </div>
+
+
+
+                <div class="tarjeta-info ancho-completo">
+                    <h3>Historia y Descubrimiento</h3>
+                    <div class="row-propiedad">
+                        <span class="label">Descubridor:</span> <span id="descubridor" class="valor"></span>
+                    </div>
+                    <div class="row-propiedad">
+                        <span class="label">Fecha:</span> <span id="fecha-descubrimiento" class="valor"></span>
+                    </div>
+                    <p id="historia" class="texto-historia">
+                      
+                    </p>
+                </div>
+
+                <div class="tarjeta-info ancho-completo">
+                    <h3>Usos y Aplicaciones</h3>
+                    <p id="aplicaciones" class="texto-historia">
+
+                    </p>
+                </div>
+            </div>
+
+            <div class="controles-nav">
+                <a href="index.html" class="boton-volver">← Volver a la Tabla</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let elementoActual = JSON.parse(sessionStorage.getItem("detallesActual"));
+        if (!elementoActual) {
+            location.href = "index.html";
+        }
+
+        console.log(elementoActual);
+
+        const tarjetaElemento = document.querySelector(".tarjeta-elemento");//color de fondo
+        const numeroAtomico = document.querySelector(".numero-atomico");
+        const simbolo = document.querySelector(".simbolo-grande");
+        const nombreElemento = document.querySelector(".nombre-elemento");
+        const pesoAtomico = document.querySelector(".peso-atomico");
+        const titulo = document.querySelector(".titulo-principal");
+        const categoria = document.querySelector(".categoria");
+        const descripcion = document.querySelector(".descripcion");
+
+        const estadoFase = document.getElementById("estado-fase");
+        const puntoFusion = document.getElementById("punto-fusion");
+        const puntoEbullicion = document.getElementById("punto-ebullicion");
+        const densidad = document.getElementById("densidad");
+        const configElectronica = document.getElementById("config-electronica");
+        const estadosOxidacion = document.getElementById("estados-oxidacion");
+        const electronegatividad = document.getElementById("electronegatividad");
+        const radioAtomico = document.getElementById("radio-atomico");
+        const energiaIonizacion = document.getElementById("energia-ionizacion");
+        const afinidadElectronica = document.getElementById("afinidad-electronica");
+        const descubridor = document.getElementById("descubridor");
+        const fechaDescubrimiento = document.getElementById("fecha-descubrimiento");
+
+        const historia = document.getElementById("historia");
+        const aplicaciones = document.getElementById("aplicaciones");
+
+
+        function formato(valor, decimales) {
+            if (valor === null || valor === undefined) return '—';
+            if (typeof valor === 'number') {
+                return (decimales !== undefined) ? Number(valor).toFixed(decimales) : String(valor);
+            }
+            return String(valor);
+        }
+
+        tarjetaElemento.style.backgroundColor = elementoActual.colorHex;
+        numeroAtomico.textContent = elementoActual.numeroAtomico;
+        simbolo.textContent = elementoActual.simbolo;
+        nombreElemento.textContent = elementoActual.nombre;
+        pesoAtomico.textContent = formato(elementoActual.pesoAtomico, 3);
+        titulo.textContent = elementoActual.nombre || '—';
+        categoria.textContent = elementoActual.subcategoria || '-';
+        categoria.style.backgroundColor = elementoActual.colorHex;
+        descripcion.textContent = elementoActual.descripcion || '—';
+
+        // Propiedades físicas
+        estadoFase.textContent = elementoActual.estadoFase || '—';
+        puntoFusion.textContent = formato(elementoActual.puntoFusion, 2);
+        puntoEbullicion.textContent = formato(elementoActual.puntoEbullicion, 2);
+        densidad.textContent = formato(elementoActual.densidad, 3);
+
+        // Propiedades atómicas
+        configElectronica.textContent = elementoActual.configuracionElectronica || '—';
+        estadosOxidacion.textContent = elementoActual.estadosOxidacion || '—';
+        electronegatividad.textContent = formato(elementoActual.electronegatividad, 3);
+        radioAtomico.textContent = formato(elementoActual.radioAtomico);
+        energiaIonizacion.textContent = formato(elementoActual.energiaIonizacion, 2);
+        afinidadElectronica.textContent = formato(elementoActual.afinidadElectronica, 2);
+
+        // Historia y usos
+        descubridor.textContent = elementoActual.descubridor || '—';
+        fechaDescubrimiento.textContent = elementoActual.fechaDescubrimiento || '—';
+        historia.textContent = elementoActual.historia || '—';
+        aplicaciones.textContent = elementoActual.usosAplicaciones || '—';
+
+
+    </script>
+</body>
+
+
+
+</html>
